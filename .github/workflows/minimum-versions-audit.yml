@@ -1,0 +1,22 @@
+name: Minimum versions audit
+
+# Called by each corelib. Fails when the oldest version of something a user has to
+# install has a known advisory. See scripts/audit_minimum_versions.py.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: sofa-buffers/.github
+          path: .audit
+      - run: python3 .audit/scripts/audit_minimum_versions.py .
