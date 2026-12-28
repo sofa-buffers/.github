@@ -1,0 +1,71 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared by all corelibs. What a user of a corelib has to install or run stays at the technical minimum, so it is raised only by approval in the Dependency Dashboard. Everything only we use (tests, CI, tools, lockfiles) is kept current by pull request. Security updates skip the approval.",
+  "extends": [
+    "config:recommended",
+    "customManagers:githubActionsVersions",
+    "customManagers:dockerfileVersions"
+  ],
+  "ignorePaths": ["**/node_modules/**", "**/vendor/**"],
+  "customManagers": [
+    {
+      "description": "Test tools a CMake build fetches with FetchContent.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)CMakeLists\\.txt$/"],
+      "matchStrings": [
+        "GIT_REPOSITORY\\s+https://github\\.com/(?<depName>[^\\s/]+/[^\\s/]+?)(?:\\.git)?\\s+GIT_TAG\\s+(?<currentValue>v?[0-9][^\\s)]*)"
+      ],
+      "datasourceTemplate": "github-tags",
+      "depTypeTemplate": "test-tool"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Runtime and build requirements, and language floors, that reach a user.",
+      "matchManagers": ["cargo", "npm", "pep621", "poetry", "gomod", "maven"],
+      "matchDepTypes": [
+        "dependencies", "build-dependencies", "workspace.dependencies",
+        "peerDependencies", "optionalDependencies", "engines",
+        "project.dependencies", "project.optional-dependencies", "requires-python", "build-system.requires",
+        "require", "indirect", "golang", "toolchain",
+        "compile", "runtime", "provided", "system", "import", "parent"
+      ],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Dart: runtime dependencies.",
+      "matchManagers": ["pub"],
+      "matchDepTypes": ["dependencies"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Dart: the SDK floor.",
+      "matchManagers": ["pub"],
+      "matchDepNames": ["dart", "flutter"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "NuGet: what the library project references.",
+      "matchManagers": ["nuget"],
+      "matchFileNames": ["src/**"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Gradle does not say whether a dependency is for tests only, so every one is held; a repository releases its test libraries by name.",
+      "matchManagers": ["gradle"],
+      "matchDepTypes": ["dependencies"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Conan: everything but the recipe's own build tools.",
+      "matchManagers": ["conan"],
+      "matchDepTypes": ["requires", "python_requires"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "A lockfile never reaches a user. Moving one within the declared range changes no requirement.",
+      "matchJsonata": ["isLockfileUpdate = true"],
+      "dependencyDashboardApproval": false
+    }
+  ]
+}
